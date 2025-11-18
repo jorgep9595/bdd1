@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Boda VRChat - Tanooki & Yukki</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+
+    body {
+        margin: 0;
+        padding: 0;
+        font-family: "Poppins", "Segoe UI", sans-serif;
+        color: #553b5c; /* texto más oscuro */
+        overflow-x: hidden;
+        background: #fdd6f7;
+        line-height: 1.7;
+    }
+
+    /* Fondo con fade */
+    .bg-slideshow {
+        position: fixed;
+        inset: 0;
+        z-index: -2;
+    }
+
+    .bg-slideshow img {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0;
+        animation: fade 24s infinite;
+        filter: brightness(0.55);
+    }
+
+    .bg-slideshow img:nth-child(1) { animation-delay: 0s; }
+    .bg-slideshow img:nth-child(2) { animation-delay: 6s; }
+    .bg-slideshow img:nth-child(3) { animation-delay: 12s; }
+    .bg-slideshow img:nth-child(4) { animation-delay: 18s; }
+
+    @keyframes fade {
+        0% { opacity: 0; }
+        8% { opacity: 1; }
+        25% { opacity: 1; }
+        33% { opacity: 0; }
+        100% { opacity: 0; }
+    }
+
+
+    .content {
+        margin: auto;
+        max-width: 900px;
+        padding: 35px 25px 130px;
+        margin-top: 40px;
+        background: rgba(255, 245, 250, 0.72); 
+        backdrop-filter: blur(10px);
+        box-shadow: 0 0 20px rgba(255, 160, 220, 0.5);
+        display: none;
+        border: 3px solid rgba(255, 200, 230, 0.7);
+        color: #4b2d49; /* texto más visible */
+        text-shadow: 0 0 4px rgba(255,255,255,0.6);
+    }
+
+    .title {
+        text-align: center;
+        font-size: 34px;
+        color: #ff6dbf;
+        text-shadow: 0 0 10px #ffe0f4;
+        margin-bottom: 30px;
+    }
+
+    /* Pantalla inicial */
+    #start-screen {
+        position: fixed;
+        inset: 0;
+        background: rgba(255, 180, 225, 0.80);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        z-index: 50;
+        text-align: center;
+        padding: 20px;
+        color: white;
+        text-shadow: 0 0 10px #ffb8e6;
+    }
+
+    #start-btn {
+        padding: 15px 35px;
+        background: #ff9edb;
+        border: none;
+        color: white;
+        font-size: 22px;
+        border-radius: 18px;
+        cursor: pointer;
+        transition: 0.25s;
+        margin-top: 20px;
+        box-shadow: 0 0 12px rgba(255, 180, 225, 0.8);
+    }
+
+    /* Botón mute */
+    #mute-btn {
+        position: fixed;
+        right: 20px;
+        bottom: 20px;
+        background: #ffd5f3;
+        border: none;
+        border-radius: 50%;
+        width: 55px;
+        height: 55px;
+        cursor: pointer;
+        font-size: 24px;
+        box-shadow: 0 0 12px rgba(255, 180, 225, 0.8);
+        z-index: 30;
+        display: none;
+    }
+
+    /* Galería */
+    #gallery {
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.85);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        z-index: 100;
+        padding: 20px;
+    }
+
+    /* Imágenes más grandes */
+    #gallery img {
+        width: 95%;
+        height: auto;
+        max-height: 90vh;
+        object-fit: contain;
+        border-radius: 25px;
+        margin-bottom: 25px;
+        box-shadow: 0 0 25px rgba(255, 160, 220, 0.9);
+        border: 4px solid #ffb8e6;
+    }
+
+    .gallery-nav {
+        display: flex;
+        gap: 25px;
+    }
+
+    .nav-btn {
+        background: #ffb8e6;
+        border: none;
+        padding: 15px 28px;
+        border-radius: 18px;
+        font-size: 22px;
+        cursor: pointer;
+        box-shadow: 0 0 15px rgba(255, 180, 225, 0.8);
+        color: #4b2d49;
+    }
+
+    .drop {
+        position: fixed;
+        top: -10px;
+        pointer-events: none;
+        animation: fall linear infinite;
+        z-index: 20;
+    }
+
+    @keyframes fall {
+        to { transform: translateY(120vh); opacity: 0; }
+    }
+
+    /* Kawaii characters floating */
+#kitsune-float, #tanuki-float {
+    position: fixed;
+    width: 90px;
+    z-index: 12;
+    pointer-events: none;
+    opacity: 0.85;
+    animation: floaty 6s ease-in-out infinite;
+}
+
+/* Kitsune lado izquierdo */
+#kitsune-float {
+    left: 10px;
+    bottom: 120px;
+    animation-delay: 0s;
+}
+
+/* Tanuki lado derecho */
+#tanuki-float {
+    right: 10px;
+    bottom: 150px;
+    animation-delay: 1.5s;
+}
+
+@keyframes floaty {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(-20px); }
+    100% { transform: translateY(0px); }
+}
+
+</style>
+</head>
+<body>
+
+<!-- Fondo fade -->
+<div class="bg-slideshow">
+    <img src="1.png">
+    <img src="2.png">
+    <img src="3.png">
+    <img src="4.png">
+</div>
+
+<!-- Pantalla inicial -->
+<div id="start-screen">
+    <h1 style="font-size:32px;">Nuestra boda en VRChat 💕</h1>
+    <p style="font-size:18px;">Haz click para comenzar</p>
+    <button id="start-btn">Comenzar ✨</button>
+</div>
+
+<audio id="music" src="song.mp3" loop></audio>
+
+<button id="mute-btn">🔊</button>
+
+<!-- Contenido -->
+<div class="content" id="vows-content">
+    <h2 class="title">Votos para Yukki de Tanooki 💖🌸</h2>
+
+    <p>
+        Yukki… 
+    </p> 
+
+    <p>
+        Desde aquella raid en el canal de Editof, cuando apenas nos cruzamos entre risas y caos, nunca imaginé que terminaría encontrando a alguien capaz de iluminar incluso el rincón más pixelado de mi vida.<br>
+        Pero llegaste tú: la kitsune que canta hermoso, que estudia japonés y crea memorias como si coleccionara estrellas, que con una simple vibración en su voz me hizo quedarme.
+    </p>
+
+    <p>
+        En tu canal me volví regular sin darme cuenta, pero la que realmente me atrapó…<br>  
+        <b>fuiste tú.</b><br>  
+        Tú, que te quedabas conmigo hasta las 7 de la mañana, saltando entre videos, idiomas, bromas y silencios que se sentían cómodos incluso a kilómetros de distancia.  
+        Tú, cuyo mundo —tus gustos, tu energía, tu fuerza— me hizo sentir que por fin había encontrado un lugar donde quería quedarme.
+    </p>
+
+    <p>
+        En VRChat, cuando me das un headpat o simplemente mueves los brazos en cámara, sé que eres tú del otro lado.  
+        No un avatar, no un modelo 3D, no una kitsune: <b>tú</b>, la persona que me calma, me emociona y me inspira.  
+        Y cada vez que te miro moverte, sé que la distancia se rompe un poquito más.
+    </p>
+
+    <p>
+        Nos confesamos entre videos de YouTube, diciendo “tres mentiras” que eran más verdaderas que cualquier cosa que haya dicho antes.  
+        Desde ese momento supe que quería estar contigo… aunque fuera en mundos virtuales, en idiomas cambiando cada minuto, o en las pequeñas cosas que haces para demostrarme cariño.
+    </p>
+
+    <p>
+        Hoy, como Tanooki, frente a ti, Yukki…<br>  
+        <b>te prometo tres cosas:</b>
+    </p>
+
+    <p>
+        Prometo ser tu compañero en este universo digital y en todos los que creemos juntos; respetarte, escucharte y estar para ti incluso cuando la distancia intente decir lo contrario.</p>
+
+    <p>
+        Prometo amarte en cualquier idioma que aprenda, en cualquier mundo que visitemos, y en cualquier forma que tomemos —kitsune, tanuki o humanos— porque lo que siento por ti trasciende avatares y pantallas.</p>
+
+    <p>
+        Prometo darte headpats siempre que los necesites, seguir tu caos kitsune con mi torpeza de tanuki, y bailar contigo en VRChat incluso si el tracking decide que mis manos quieren abandonar mi cuerpo.</p>
+
+    <p>
+        Yukki… mi kitsune luminosa, mi compañera nocturna, mi caos favorito…<br>  
+        En este mundo de códigos, ojos brillantes y galaxias generadas por usuarios…<br>  
+        <b>te elijo a ti.</b><br>
+        Hoy, mañana, y en cualquier servidor donde nos encontremos.
+    </p>
+
+    <p style="font-size:22px; text-align:center; margin-top:40px;">
+        Te amo — I love you — 愛してる。<br>
+        Y en cada idioma que aprenda, voy a seguir diciéndotelo.  
+    </p>
+
+    <center>
+        <button id="gallery-btn" style="
+            margin-top: 40px;
+            background:#ff9edb;
+            padding:15px 25px;
+            border-radius:15px;
+            border:none;
+            font-size:20px;
+            cursor:pointer;
+            color:white;
+            box-shadow:0 0 12px rgba(255,180,225,0.8);
+        ">Ver Galería 📸💖</button>
+    </center>
+</div>
+
+<!-- Galería -->
+<div id="gallery">
+    <img id="gallery-img" src="1.png">
+    <div class="gallery-nav">
+        <button class="nav-btn" id="prev-btn">⟨</button>
+        <button class="nav-btn" id="close-btn">Cerrar</button>
+        <button class="nav-btn" id="next-btn">⟩</button>
+    </div>
+</div>
+
+<script>
+    const btn = document.getElementById("start-btn");
+    const startScreen = document.getElementById("start-screen");
+    const music = document.getElementById("music");
+    const vows = document.getElementById("vows-content");
+    const muteBtn = document.getElementById("mute-btn");
+
+    btn.onclick = () => {
+        music.volume = 0.15;
+        music.play();
+        startScreen.style.display = "none";
+        vows.style.display = "block";
+        muteBtn.style.display = "block";
+        lluvia();
+    };
+
+    muteBtn.onclick = () => {
+        music.muted = !music.muted;
+        muteBtn.innerHTML = music.muted ? "🔇" : "🔊";
+    };
+
+    /* Lluvia solo flores y corazones */
+    const emojis = ["💖","💗","💕","🌸","💞","🌷","🌺","💘"];
+    function lluvia() {
+        setInterval(() => {
+            const d = document.createElement("div");
+            d.classList.add("drop");
+            d.innerHTML = emojis[Math.floor(Math.random()*emojis.length)];
+            d.style.left = Math.random() * 100 + "vw";
+            d.style.fontSize = (12 + Math.random()*30) + "px";
+            d.style.animationDuration = (10 + Math.random()*5) + "s";
+            document.body.appendChild(d);
+            setTimeout(() => d.remove(), 8000);
+        }, 260);
+    }
+
+    /* Galería */
+    const gallery = document.getElementById("gallery");
+    const galleryImg = document.getElementById("gallery-img");
+    const galleryBtn = document.getElementById("gallery-btn");
+    const prevBtn = document.getElementById("prev-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const closeBtn = document.getElementById("close-btn");
+
+    const images = ["1.png","2.png","3.png","4.png"];
+    let idx = 0;
+
+    galleryBtn.onclick = () => {
+        gallery.style.display = "flex";
+        galleryImg.src = images[idx];
+    };
+
+    closeBtn.onclick = () => gallery.style.display = "none";
+    prevBtn.onclick = () => {
+        idx = (idx - 1 + images.length) % images.length;
+        galleryImg.src = images[idx];
+    };
+    nextBtn.onclick = () => {
+        idx = (idx + 1) % images.length;
+        galleryImg.src = images[idx];
+    };
+
+</script>
+<img id="kitsune-float" src="kitsune.png">
+<img id="tanuki-float" src="tanuki.png">
+</body>
+</html>
